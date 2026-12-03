@@ -4,7 +4,7 @@ import { useTabs } from "@/state/tabs";
 import { useReaderConfig } from "@/state/config";
 import { useUi } from "@/state/ui";
 import { useRoot } from "@/state/root";
-import { groupByFolder } from "@/lib/group";
+import { folderTree, type FolderNode } from "@/lib/group";
 import { Button } from "@/ui/atoms/Button";
 import { Notice } from "@/ui/atoms/Notice";
 import { Spinner } from "@/ui/atoms/Spinner";
@@ -38,7 +38,7 @@ export function Library() {
     return pdfs.filter((p) => p.path.toLowerCase().includes(q));
   }, [pdfs, query]);
 
-  const groups = useMemo(() => groupByFolder(shown), [shown]);
+  const tree = useMemo(() => folderTree(shown), [shown]);
 
   const toggle = (dir: string) =>
     setCollapsed((prev) => {
@@ -48,7 +48,57 @@ export function Library() {
     });
 
   const { cursor, setCursor, folderIndex, pdfIndex, selectedEl } =
-    useLibraryCursor({ groups, collapsed, onOpen: open, onToggle: toggle });
+    useLibraryCursor({ tree, collapsed, onOpen: open, onToggle: toggle });
+
+  // A folder draws its own PDFs, then its subfolders as sections inside it.
+  const renderFolder = (n: FolderNode) => {
+    const headIndex = folderIndex(n.dir);
+    return (
+      <FolderSection
+        key={n.dir}
+        label={n.label}
+        count={n.count}
+        collapsed={collapsed.has(n.dir)}
+        cursor={cursor === headIndex}
+        headRef={(el) => {
+          if (cursor === headIndex) selectedEl.current = el;
+        }}
+        onToggle={() => {
+          setCursor(headIndex);
+          toggle(n.dir);
+        }}
+      >
+        {n.items.length > 0 && (
+          <div
+            class={s.grid}
+            style={{
+              gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))`,
+            }}
+          >
+            {n.items.map((p) => {
+              const i = pdfIndex(p.path);
+              return (
+                <PdfCard
+                  key={p.path}
+                  path={p.path}
+                  name={p.name}
+                  cursor={cursor === i}
+                  cardRef={(el) => {
+                    if (cursor === i) selectedEl.current = el;
+                  }}
+                  onClick={() => {
+                    setCursor(i);
+                    open(p.path);
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+        {n.children.map(renderFolder)}
+      </FolderSection>
+    );
+  };
 
   return (
     <div class={s.library}>
@@ -83,51 +133,7 @@ export function Library() {
         <Notice>No PDFs found in this folder.</Notice>
       )}
 
-      {groups.map((g) => {
-        const headIndex = folderIndex(g.dir);
-        return (
-          <FolderSection
-            key={g.dir}
-            label={g.label}
-            count={g.items.length}
-            collapsed={collapsed.has(g.dir)}
-            cursor={cursor === headIndex}
-            headRef={(el) => {
-              if (cursor === headIndex) selectedEl.current = el;
-            }}
-            onToggle={() => {
-              setCursor(headIndex);
-              toggle(g.dir);
-            }}
-          >
-            <div
-              class={s.grid}
-              style={{
-                gridTemplateColumns: `repeat(auto-fill, minmax(${cardWidth}px, 1fr))`,
-              }}
-            >
-              {g.items.map((p) => {
-                const i = pdfIndex(p.path);
-                return (
-                  <PdfCard
-                    key={p.path}
-                    path={p.path}
-                    name={p.name}
-                    cursor={cursor === i}
-                    cardRef={(el) => {
-                      if (cursor === i) selectedEl.current = el;
-                    }}
-                    onClick={() => {
-                      setCursor(i);
-                      open(p.path);
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </FolderSection>
-        );
-      })}
+      {tree.map(renderFolder)}
     </div>
   );
 }

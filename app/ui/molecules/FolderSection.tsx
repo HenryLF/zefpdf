@@ -13,7 +13,10 @@ interface Props {
   children: ComponentChildren;
 }
 
-/** A folder heading with its grid of PDFs underneath, foldable. */
+/**
+ * A folder heading with its content underneath, foldable. Sections nest: one
+ * placed inside another is indented, to draw the folder tree.
+ */
 export function FolderSection({
   label,
   count,
@@ -24,7 +27,7 @@ export function FolderSection({
   children,
 }: Props) {
   return (
-    <section>
+    <section class={s.section}>
       <button
         class={cx(s.head, cursor && s.cursor)}
         ref={headRef}

@@ -5,7 +5,7 @@ full screen, and keep everything a lesson needs one key away: a timer, a clock, 
 random student, the seating plan, GeoGebra, a video.
 
 - **Your whole folder, at a glance.** Every PDF in your lessons folder shows up with a
-  preview of its first page, grouped by subfolder. No uploading, no importing: drop a file
+  preview of its first page, in the same folder tree as on disk. No uploading, no importing: drop a file
   in the folder and it is there.
 - **Made for the projector and the clicker.** Full screen, pages fit the board, big
   readable page counter. Everything is driven by `PageUp`, `PageDown` and `Tab` — the keys
@@ -74,8 +74,8 @@ bun server/index.ts --no-open        # don't launch a browser
 
 ## A tour
 
-- **Library** — every PDF under the folder, with a preview of its first page, grouped by
-  subfolder. Filter by name; **Refresh** re-scans. `PageUp`/`PageDown` move a cursor,
+- **Library** — every PDF under the folder, with a preview of its first page, laid out as
+  the folder tree: each subfolder folds, inside its parent. Filter by name; **Refresh** re-scans. `PageUp`/`PageDown` move a cursor,
   `Tab` opens the highlighted PDF or folds the folder. The folder's name in the header
   opens the folder picker.
 - **Reader** — pages fit the window, text stays selectable, links work. `PageUp`/`PageDown`

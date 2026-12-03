@@ -1,6 +1,6 @@
 {
   "server": {
-    "cwd": "/home/zub/Documents/AbbeGregoire2026/src",
+    "cwd": "/home/zub/Documents/AbbeGregoire2026/pdf",
     "port": 3000,
     "ignore": [
       "node_modules"
@@ -35,8 +35,8 @@
     "draw.pick": "Enter"
   },
   "reader": {
-    "scrollStep": 20,
-    "pageGap": 0,
+    "scrollStep": 10,
+    "pageGap": 2,
     "maxPageWidth": 100,
     "smoothScroll": true,
     "cardWidth": 200,
@@ -46,7 +46,7 @@
       "bgOpacity": 90,
       "textColor": "#9aa3ad",
       "textOpacity": 100,
-      "fontSize": 12
+      "fontSize": 20
     }
   }
 }

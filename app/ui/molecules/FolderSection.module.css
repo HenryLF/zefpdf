@@ -1,3 +1,9 @@
+/* A subfolder: stepped in from its parent, with a guide line down the branch. */
+.section .section {
+  margin-left: 24px;
+  border-left: 1px solid var(--border);
+}
+
 .head {
   display: flex;
   align-items: center;

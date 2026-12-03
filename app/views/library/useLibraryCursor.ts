@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Group } from "@/lib/group";
+import type { FolderNode } from "@/lib/group";
 import { clamp } from "@/lib/math";
 import { isTypingTarget, matches } from "@/lib/keys";
 import { useEventListener } from "@/hooks/useEventListener";
@@ -12,7 +12,7 @@ const rowKey = (row: Row) =>
   row.kind === "folder" ? `d:${row.dir}` : `f:${row.path}`;
 
 interface Options {
-  groups: Group[];
+  tree: FolderNode[];
   collapsed: ReadonlySet<string>;
   onOpen(path: string): void;
   onToggle(dir: string): void;
@@ -22,7 +22,7 @@ interface Options {
  * The library's keyboard cursor: a single position walking folders and cards
  * alike, moved by the configured keys and acted on by the activate key.
  */
-export function useLibraryCursor({ groups, collapsed, onOpen, onToggle }: Options) {
+export function useLibraryCursor({ tree, collapsed, onOpen, onToggle }: Options) {
   const [cursor, setCursor] = useState(0);
   const selectedEl = useRef<HTMLElement | null>(null);
 
@@ -32,17 +32,21 @@ export function useLibraryCursor({ groups, collapsed, onOpen, onToggle }: Option
   const { rows, index } = useMemo(() => {
     const rows: Row[] = [];
     const index = new Map<string, number>();
-    for (const g of groups) {
-      index.set(rowKey({ kind: "folder", dir: g.dir }), rows.length);
-      rows.push({ kind: "folder", dir: g.dir });
-      if (collapsed.has(g.dir)) continue;
-      for (const p of g.items) {
+    // Depth-first, as drawn: a folder, its PDFs, then its subfolders. A
+    // collapsed folder hides everything under it.
+    const walk = (n: FolderNode) => {
+      index.set(rowKey({ kind: "folder", dir: n.dir }), rows.length);
+      rows.push({ kind: "folder", dir: n.dir });
+      if (collapsed.has(n.dir)) return;
+      for (const p of n.items) {
         index.set(rowKey({ kind: "pdf", path: p.path }), rows.length);
         rows.push({ kind: "pdf", path: p.path });
       }
-    }
+      n.children.forEach(walk);
+    };
+    tree.forEach(walk);
     return { rows, index };
-  }, [groups, collapsed]);
+  }, [tree, collapsed]);
 
   // Collapsing a folder or filtering can shrink the list under the cursor.
   useEffect(() => {
